@@ -22,6 +22,22 @@ app.get("/", (req, res) => {
 io.on("connection", (socket) => {
     console.log("Client connected:", socket.id);
 
+    // User A → User B: qo‘ng‘iroq yuborish
+    socket.on("call-user", (data) => {
+        console.log("Calling:", data);
+        io.to(data.to).emit("incoming-call", {
+            from: data.from
+        });
+    });
+
+    // User B → User A: qo‘ng‘iroqni qabul qilish
+    socket.on("accept-call", (data) => {
+        console.log("Call accepted:", data);
+        io.to(data.to).emit("call-accepted", {
+            from: data.from
+        });
+    });
+
     socket.on("disconnect", () => {
         console.log("Client disconnected:", socket.id);
     });
