@@ -38,6 +38,13 @@ io.on("connection", (socket) => {
         });
     });
 
+    // ⭐ YANGI: WebRTC offer forwarding
+    socket.on("webrtc-offer", (data) => {
+        console.log("WEBRTC OFFER:", data);
+        io.to(data.to).emit("webrtc-offer", data);
+    });
+
+    // Disconnect
     socket.on("disconnect", () => {
         console.log("Client disconnected:", socket.id);
     });
