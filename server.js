@@ -22,7 +22,7 @@ app.get("/", (req, res) => {
 io.on("connection", (socket) => {
     console.log("Client connected:", socket.id);
 
-    // User A → User B: qo‘ng‘iroq yuborish
+    // Calling
     socket.on("call-user", (data) => {
         console.log("Calling:", data);
         io.to(data.to).emit("incoming-call", {
@@ -30,7 +30,6 @@ io.on("connection", (socket) => {
         });
     });
 
-    // User B → User A: qo‘ng‘iroqni qabul qilish
     socket.on("accept-call", (data) => {
         console.log("Call accepted:", data);
         io.to(data.to).emit("call-accepted", {
@@ -38,19 +37,29 @@ io.on("connection", (socket) => {
         });
     });
 
-    // ⭐ YANGI: WebRTC offer forwarding
+    // WebRTC Offer
     socket.on("webrtc-offer", (data) => {
         console.log("WEBRTC OFFER:", data);
         io.to(data.to).emit("webrtc-offer", data);
     });
 
-    // Disconnect
+    // WebRTC Answer
+    socket.on("webrtc-answer", (data) => {
+        console.log("WEBRTC ANSWER:", data);
+        io.to(data.to).emit("webrtc-answer", data);
+    });
+
+    // ⭐ 3-QADAM: ICE
+    socket.on("webrtc-ice-candidate", (data) => {
+        console.log("ICE CANDIDATE:", data);
+        io.to(data.to).emit("webrtc-ice-candidate", data);
+    });
+
     socket.on("disconnect", () => {
         console.log("Client disconnected:", socket.id);
     });
 });
 
-// Start server
 server.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });
